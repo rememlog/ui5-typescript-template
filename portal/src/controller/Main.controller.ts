@@ -1,24 +1,20 @@
 import Controller from "sap/ui/core/mvc/Controller";
+import UIComponent from "sap/ui/core/UIComponent";
 
-
-interface ITranslationToken {
-    access_token: string;
-    token_type:string; 
-    expires_in:number;
-    scope:string;
-    jti:string;
-}
 /**
- * @namespace sap.typescript.cf.portal
+ * @namespace sap.typescript.cf.portal.controller
  */
-export default class Main extends Controller{
-    
-    public onInit() : void{
-        console.log("Main")
-        const test:string ="aa"
-        const a:string = `asdsadad ${test}`;
-        
+export default class Main extends Controller {
+
+    public onInit(): void {
+        console.log("Main");
     }
 
-
+    /**
+     * 전표 생성 화면으로 네비게이션
+     */
+    public onNavToVoucherCreate(): void {
+        const oRouter = UIComponent.getRouterFor(this);
+        oRouter.navTo("voucherCreate");
+    }
 }

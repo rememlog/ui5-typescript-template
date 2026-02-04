@@ -1,0 +1,160 @@
+<mvc:View
+  controllerName="sap.typescript.cf.portal.controller.VoucherCreate"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:f="sap.ui.layout.form"
+  xmlns:core="sap.ui.core">
+
+  <Page id="voucherCreatePage" title="전표 생성 (FI Document Posting)" showNavButton="true" navButtonPress=".onNavBack">
+    <headerContent>
+      <Button text="전기 (Post)" icon="sap-icon://accept" type="Emphasized" press=".onPost" />
+      <Button text="초기화 (Clear)" icon="sap-icon://refresh" press=".onClear" />
+    </headerContent>
+
+    <content>
+      <!-- 전표 헤더 (Document Header) -->
+      <Panel headerText="전표 헤더 (Document Header)" expandable="true" expanded="true" class="sapUiSmallMargin">
+        <f:SimpleForm
+          id="headerForm"
+          editable="true"
+          layout="ResponsiveGridLayout"
+          labelSpanXL="3" labelSpanL="3" labelSpanM="3" labelSpanS="12"
+          emptySpanXL="4" emptySpanL="4" emptySpanM="4" emptySpanS="0"
+          columnsXL="2" columnsL="2" columnsM="1" columnsS="1">
+
+          <f:content>
+            <core:Title text="기본 정보" />
+
+            <Label text="회사코드 (BUKRS)" required="true" />
+            <Input id="companyCode" value="{header>/companyCode}" maxLength="4" placeholder="예: 1000" />
+
+            <Label text="전표유형 (BLART)" required="true" />
+            <Select id="docType" selectedKey="{header>/docType}">
+              <core:Item key="SA" text="SA - G/L 전표" />
+              <core:Item key="KR" text="KR - 매입 송장" />
+              <core:Item key="KZ" text="KZ - 매입 대금 지급" />
+              <core:Item key="DR" text="DR - 매출 송장" />
+              <core:Item key="DZ" text="DZ - 매출 대금 수금" />
+              <core:Item key="AB" text="AB - 일반 전표" />
+            </Select>
+
+            <Label text="전기일 (BUDAT)" required="true" />
+            <DatePicker id="postingDate" value="{header>/postingDate}" valueFormat="yyyyMMdd" displayFormat="yyyy-MM-dd" placeholder="전기일 선택" />
+
+            <Label text="증빙일 (BLDAT)" required="true" />
+            <DatePicker id="docDate" value="{header>/docDate}" valueFormat="yyyyMMdd" displayFormat="yyyy-MM-dd" placeholder="증빙일 선택" />
+
+            <core:Title text="추가 정보" />
+
+            <Label text="통화 (WAERS)" required="true" />
+            <Input id="currency" value="{header>/currency}" maxLength="3" placeholder="예: KRW" />
+
+            <Label text="참조번호 (XBLNR)" />
+            <Input id="refDocNo" value="{header>/refDocNo}" maxLength="16" placeholder="참조 문서번호" />
+
+            <Label text="헤더텍스트 (BKTXT)" />
+            <Input id="headerText" value="{header>/headerText}" maxLength="25" placeholder="전표 헤더 텍스트" />
+
+            <Label text="역분개사유 (STGRD)" />
+            <Select id="reversalReason" selectedKey="{header>/reversalReason}">
+              <core:Item key="" text="해당없음" />
+              <core:Item key="01" text="01 - 역분개" />
+              <core:Item key="02" text="02 - 수정" />
+            </Select>
+          </f:content>
+        </f:SimpleForm>
+      </Panel>
+
+      <!-- 전표 개별항목 (Line Items) -->
+      <Panel headerText="전표 개별항목 (Line Items)" expandable="true" expanded="true" class="sapUiSmallMargin">
+        <headerToolbar>
+          <Toolbar>
+            <Title text="개별항목 (Line Items)" />
+            <ToolbarSpacer />
+            <Button text="항목 추가" icon="sap-icon://add" type="Emphasized" press=".onAddLineItem" />
+            <Button text="항목 삭제" icon="sap-icon://delete" type="Reject" press=".onDeleteLineItem" />
+          </Toolbar>
+        </headerToolbar>
+        <content>
+          <Table id="lineItemsTable"
+            items="{items>/}"
+            mode="MultiSelect"
+            growing="true"
+            growingThreshold="20"
+            alternateRowColors="true">
+
+            <columns>
+              <Column width="4rem"><Text text="No." /></Column>
+              <Column width="8rem"><Text text="차/대 (S/H)" /></Column>
+              <Column width="10rem"><Text text="계정코드 (HKONT)" /></Column>
+              <Column hAlign="End" width="12rem"><Text text="금액 (WRBTR)" /></Column>
+              <Column width="8rem"><Text text="세금코드 (MWSKZ)" /></Column>
+              <Column width="10rem"><Text text="코스트센터 (KOSTL)" /></Column>
+              <Column width="10rem"><Text text="손익센터 (PRCTR)" /></Column>
+              <Column><Text text="적요 (SGTXT)" /></Column>
+            </columns>
+
+            <items>
+              <ColumnListItem>
+                <cells>
+                  <Text text="{items>itemNo}" />
+                  <Select selectedKey="{items>postingKey}">
+                    <core:Item key="40" text="40 - 차변(Debit)" />
+                    <core:Item key="50" text="50 - 대변(Credit)" />
+                  </Select>
+                  <Input value="{items>glAccount}" maxLength="10" placeholder="G/L 계정" />
+                  <Input value="{items>amount}" type="Number" placeholder="0" textAlign="Right" />
+                  <Input value="{items>taxCode}" maxLength="2" placeholder="V1" />
+                  <Input value="{items>costCenter}" maxLength="10" placeholder="코스트센터" />
+                  <Input value="{items>profitCenter}" maxLength="10" placeholder="손익센터" />
+                  <Input value="{items>itemText}" maxLength="50" placeholder="적요 텍스트" />
+                </cells>
+              </ColumnListItem>
+            </items>
+          </Table>
+
+          <!-- 차/대변 합계 -->
+          <Toolbar class="sapUiSmallMarginTop">
+            <ToolbarSpacer />
+            <Label text="차변 합계:" design="Bold" />
+            <ObjectNumber number="{summary>/debitTotal}" unit="{header>/currency}" state="Information" />
+            <ToolbarSeparator />
+            <Label text="대변 합계:" design="Bold" />
+            <ObjectNumber number="{summary>/creditTotal}" unit="{header>/currency}" state="Information" />
+            <ToolbarSeparator />
+            <Label text="차액:" design="Bold" />
+            <ObjectNumber number="{summary>/balance}" unit="{header>/currency}" state="{= ${summary>/balance} === 0 ? 'Success' : 'Error'}" />
+          </Toolbar>
+        </content>
+      </Panel>
+
+      <!-- ABAP BAPI 정보 -->
+      <Panel headerText="BAPI 정보 (BAPI_ACC_DOCUMENT_POST)" expandable="true" expanded="false" class="sapUiSmallMargin">
+        <content>
+          <MessageStrip
+            text="이 화면은 SAP ABAP 시스템의 BAPI_ACC_DOCUMENT_POST를 호출하여 FI 전표를 생성합니다. OData 서비스 또는 RFC 연결이 필요합니다."
+            type="Information"
+            showIcon="true"
+            class="sapUiSmallMargin" />
+          <f:SimpleForm editable="false" layout="ResponsiveGridLayout">
+            <f:content>
+              <Label text="BAPI" />
+              <Text text="BAPI_ACC_DOCUMENT_POST" />
+              <Label text="주요 파라미터" />
+              <Text text="DOCUMENTHEADER, ACCOUNTGL, CURRENCYAMOUNT" />
+              <Label text="OData 서비스 경로" />
+              <Input id="odataPath" value="{config>/odataPath}" placeholder="/sap/opu/odata/sap/ZAPI_JOURNAL_ENTRY_SRV" />
+            </f:content>
+          </f:SimpleForm>
+        </content>
+      </Panel>
+    </content>
+
+    <footer>
+      <Toolbar>
+        <ToolbarSpacer />
+        <Button text="전기 (Post)" type="Emphasized" icon="sap-icon://accept" press=".onPost" />
+      </Toolbar>
+    </footer>
+  </Page>
+</mvc:View>

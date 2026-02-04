@@ -62,6 +62,10 @@
           "name": "main",
           "pattern": "",
           "target": "Main"
+        }, {
+          "name": "voucherCreate",
+          "pattern": "voucherCreate",
+          "target": "VoucherCreate"
         }],
         "targets": {
           "Main": {
@@ -69,6 +73,12 @@
             "transition": "slide",
             "viewId": "main",
             "viewName": "Main"
+          },
+          "VoucherCreate": {
+            "viewType": "XML",
+            "transition": "slide",
+            "viewId": "voucherCreate",
+            "viewName": "VoucherCreate"
           }
         }
       }

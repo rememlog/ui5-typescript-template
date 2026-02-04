@@ -3,6 +3,17 @@
  xmlns:mvc="sap.ui.core.mvc"
  xmlns="sap.m">
 
-    <Text text="hello World11" />
+  <Page id="mainPage" title="SAP ABAP 기능 메뉴">
+    <content>
+      <GenericTile
+        header="전표 생성"
+        subheader="FI Document Posting"
+        press=".onNavToVoucherCreate"
+        class="sapUiSmallMargin">
+        <TileContent>
+          <ImageContent src="sap-icon://accounting-document-verification" />
+        </TileContent>
+      </GenericTile>
+    </content>
+  </Page>
 </mvc:View>
-        
