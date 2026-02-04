@@ -28,6 +28,14 @@
   
     "sap.ui5": {
       "flexEnabled": false,
+      "models": {
+        "i18n": {
+          "type": "sap.ui.model.resource.ResourceModel",
+          "settings": {
+            "bundleName": "sap.typescript.cf.portal.i18n.i18n"
+          }
+        }
+      },
       "rootView": {
         "viewName": "sap.typescript.cf.portal.view.App",
         "type": "XML",
